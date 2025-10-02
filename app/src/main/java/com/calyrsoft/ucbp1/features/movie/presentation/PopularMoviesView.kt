@@ -87,11 +87,18 @@ fun StarRating(
     onRatingChanged: (Int) -> Unit
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         for (i in 1..5) {
-            IconButton(onClick = { onRatingChanged(i) }) {
+            IconButton(onClick = {
+                if (i == 1 && rating == 1) {
+                    onRatingChanged(0)
+                } else {
+                    onRatingChanged(i)
+                }
+            })
+            {
                 Icon(
                     imageVector = if (i <= rating) Icons.Filled.Star else Icons.Outlined.Star,
                     contentDescription = "$i estrellas",
