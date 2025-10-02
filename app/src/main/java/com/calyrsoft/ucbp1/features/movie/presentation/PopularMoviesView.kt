@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Icon
@@ -74,6 +73,7 @@ fun CardMovie(movie: MovieModel, viewModel: PopularMoviesViewModel) {
                     .fillMaxWidth(),
                 maxLines = 2
             )
+            // Se asume que el rating va de 0 a 5, por lo tanto, el StarRating usa 5 estrellas.
             StarRating(rating = movie.rating, onRatingChanged = {
                 viewModel.rateMovie(movie.id, it)
             })
@@ -83,27 +83,34 @@ fun CardMovie(movie: MovieModel, viewModel: PopularMoviesViewModel) {
 
 @Composable
 fun StarRating(
-    rating: Int, // de 0 a 5
+    rating: Int,
     onRatingChanged: (Int) -> Unit
 ) {
+    // Definimos el número total de estrellas en 5.
+    val maxStars = 5
+
     Row(
+        // Reducimos el espaciado entre estrellas para que la fila sea más compacta
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        for (i in 1..5) {
-            IconButton(onClick = {
-                if (i == 1 && rating == 1) {
-                    onRatingChanged(0)
-                } else {
-                    onRatingChanged(i)
-                }
-            })
-            {
+        // Se itera hasta el número máximo de estrellas (5).
+        for (i in 1..maxStars) {
+            IconButton(
+                onClick = {
+                    // Permite al usuario descalificar (rating 0) si hace clic en la estrella actual.
+                    val newRating = if (i == rating) 0 else i
+                    onRatingChanged(newRating)
+                },
+                // Reducimos el tamaño del área de clic y del ícono.
+                modifier = Modifier.size(24.dp)
+            ) {
                 Icon(
                     imageVector = if (i <= rating) Icons.Filled.Star else Icons.Outlined.Star,
                     contentDescription = "$i estrellas",
-                    tint = if (i <= rating) Color(0xFFFFC107) else Color.Gray, // amarillo y gris
-                    modifier = Modifier.size(32.dp)
+                    tint = if (i <= rating) Color(0xFFFFC107) else Color.Gray,
+                    // Establecemos el tamaño del ícono de estrella a 20.dp
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
